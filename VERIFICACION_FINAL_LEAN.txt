@@ -1,0 +1,25 @@
+VERIFICACION FINAL EN LEAN 4.36.0 + MATHLIB — TEOREMA #597 DE MILO
+===================================================================
+Fecha local (Honda, Tolima): 2026-12-30
+Identificador en Indice Maestro: mejora_F_lt_Q_mod8_c1 (Teorema #597)
+Origen en proyecto MILO: FORMAL_N3/AuditoriaSeccion8_11.lean (lineas 11–56)
+
+MODULOS COMPILADOS EN SERIE (LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0):
+  1. Teorema597MejoraFLtQMod8.lean            -> EXIT_CODE = 0
+  2. Teorema597MejoraFLtQMod8Verificado.lean  -> EXIT_CODE = 0
+
+AUDITORIA DE PUREZA:
+  - sorry:         0
+  - sorryAx:       0
+  - native_decide: 0
+  - Axiomas:       exclusivamente estandar
+
+AXIOMAS CERTIFICADOS (#print axioms):
+  - Teorema597MejoraFLtQMod8Verificado.teorema_597_mejora_F_lt_Q_mod8_c1 : [propext, Classical.choice, Quot.sound]
+  - Teorema597MejoraFLtQMod8Verificado.motor1_exclusion_cocientes_pequenos : [propext, Quot.sound]
+  - Teorema597MejoraFLtQMod8Verificado.motor2_ventanas_exactas : [propext, Classical.choice, Quot.sound]
+  - Teorema597MejoraFLtQMod8Verificado.motor3_testigo_admisible_mod8 : [propext]
+  - Teorema597MejoraFLtQMod8Verificado.motor4_necesidad_congruencia_mod8 : [propext]
+  - Teorema597MejoraFLtQMod8Verificado.teorema_maestro_597 : [propext, Classical.choice, Quot.sound]
+
+ESTADO FINAL: VERIFICADO AL 100% EN LEAN 4.36.0 + MATHLIB Y SYMPY.

@@ -1,0 +1,154 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Mejora incondicional $F < Q$ m\'odulo $8$ en la rama $c = 1$ (\texttt{mejora\_F\_lt\_Q\_mod8\_c1})}\\[0.5em]
+{\large Teorema \#597 del \'Indice Maestro de MILO (\path{mejora_F_lt_Q_mod8_c1})}\\[0.8em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad --- \quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 30 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En la investigaci\'on sobre cuadrados m\'agicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos, distintos y primitivos con las ocho sumas m\'agicas iguales, la Secci\'on 8.11 del Nivel 3 ($N_3$) audita la rama $c = 1$ (\path{FORMAL_N3/AuditoriaSeccion8_11.lean}), donde los par\'ametros enteros $F, Q, S \equiv 1 \pmod 8$ con $F, Q > 0$ y $-Q < S < Q$ satisfacen la divisibilidad $F \mid Q + 2 s_1 S$ con $s_1 \in \{-1, +1\}$ y $Q + 2 s_1 S \neq 0$. El Teorema \#597 del \'Indice Maestro de MILO (\path{mejora_F_lt_Q_mod8_c1}) demuestra en Lean 4.36.0 + Mathlib la cota estricta incondicional $F < Q$ para ambos signos de $S \in (-Q, Q)$ y ambos signos $s_1 = \pm 1$. Cuatro motores estructurales certifican la exclusi\'on de cocientes peque\~nos m\'odulo $8$ ($u \equiv 3$ o $u \equiv 7 \pmod 8$), las ventanas bilaterales $-Q < Q \pm 2S < 3Q$, el testigo admisible exacto $(F, Q, S, s_1) = (9, 25, 1, 1)$ y la necesidad de las congruencias m\'odulo $8$ mediante el contraejemplo $(7, 5, 1, 1)$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado m\'agico de cuadrados, Nivel 3 ($N_3$), Secci\'on 8.11, rama $c = 1$, congruencias m\'odulo $8$, mejora $F < Q$, Lean 4.36.0, Mathlib.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema abierto del cuadrado m\'agico $3\times 3$ de cuadrados perfectos pide determinar si existen nueve enteros estrictamente positivos y distintos cuyos cuadrados ($+z^2 > 0$, $z \in \Z_{>0}$), dispuestos en una matriz $3\times 3$ primitiva, igualen las ocho sumas m\'agicas. En la literatura de referencia —Bremner~\cite{Bremner1999}, Cain~\cite{Cain2019}, Rome--Yamagishi~\cite{RomeYamagishi2023} y Auel--Singer~\cite{AuelSinger2024}— el cierre de familias diof\'anticas de tres primos requiere cotas estrictas de magnitud que excluyan los divisores grandes sin recurrir a fuerza bruta.
+
+En el sistema MILO, los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) est\'an cerrados formalmente. En el Nivel 3 ($N_3$), la Secci\'on 8.11 (\path{FORMAL_N3/AuditoriaSeccion8_11.lean}, l\'ineas 11--56) estudia la divisibilidad $F \mid Q + 2 s_1 S$ bajo la hip\'otesis modular $F \equiv Q \equiv S \equiv 1 \pmod 8$. Mientras un argumento elemental solo producir\'ia $F \le |Q + 2 s_1 S| < 3Q$, el Teorema \#597 (\path{mejora_F_lt_Q_mod8_c1}) aprovecha la congruencia m\'odulo $8$ del cociente $u = (Q + 2 s_1 S)/F$ para demostrar la mejora estricta $F < Q$ en los cuatro r\'egimenes de signo.
+
+\medskip
+\noindent\textbf{Enunciado formal (Teorema \#597 de MILO, \path{mejora_F_lt_Q_mod8_c1}).}
+\emph{Sean $F, Q, S, s_1 \in \Z$ tales que $F > 0$, $Q > 0$, $-Q < S < Q$, $s_1^2 = 1$, $F \equiv Q \equiv S \equiv 1 \pmod 8$, $F \mid (Q + 2 s_1 S)$ y $Q + 2 s_1 S \neq 0$. Entonces}
+\[
+F < Q.
+\]
+\emph{Adem\'as (Motores 1 y 2), el cociente entero $u$ con $Q + 2 s_1 S = F u$ satisface $u \equiv 3 \pmod 8$ si $s_1 = 1$ ($u \le -5$ o $u \ge 3$) y $u \equiv 7 \pmod 8$ si $s_1 = -1$ ($u \le -1$ o $u \ge 7$), mientras que $Q + 2 s_1 S \in (-Q, 3Q)$.}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+Este resultado certifica incondicionalmente la mejora $F < Q$ bajo $F \equiv Q \equiv S \equiv 1 \pmod 8$ en la Secci\'on 8.11 de $N_3$. No cierra por s\'i solo la rama $c = 1$ completa, el cierre global de $N_3$ ni el problema $9/9$ para $\omega(E) \ge 4$.
+
+\section{Mecanismo modular m\'odulo $8$ y motores estructurales}
+
+Escribamos $Q + 2 s_1 S = F u$ con $u \in \Z \setminus \{0\}$. Como $s_1^2 = 1$, se presentan exactamente dos casos:
+\begin{enumerate}
+\item \textbf{Caso $s_1 = +1$:} $F u = Q + 2S \equiv 1 + 2(1) = 3 \pmod 8$. Como $F \equiv 1 \pmod 8$, resulta $u \equiv 3 \pmod 8$, lo cual excluye $u \in \{-4, -3, -2, -1, 0, 1, 2\}$ (Motor 1):
+  \begin{itemize}
+  \item Si $u > 0$, entonces $u \ge 3$, luego $3F \le Fu = Q + 2S < 3Q \implies F < Q$.
+  \item Si $u < 0$, entonces $u \le -1$ (de hecho $u \le -5$), luego $-Fu \ge F$, y como $Fu = Q + 2S > -Q$, resulta $F \le -Fu < Q$.
+  \end{itemize}
+\item \textbf{Caso $s_1 = -1$:} $F u = Q - 2S \equiv 1 - 2(1) \equiv 7 \pmod 8$, luego $u \equiv 7 \pmod 8$, excluyendo $u \in \{0, 1, 2, 3, 4, 5, 6\}$ (Motor 1):
+  \begin{itemize}
+  \item Si $u > 0$, entonces $u \ge 7$, luego $7F \le Fu = Q - 2S < 3Q \implies F < \frac{3}{7} Q < Q$.
+  \item Si $u < 0$, entonces $u \le -1$, luego $F \le -Fu = -(Q - 2S) < Q$ pues $S < Q \implies Q - 2S > -Q$.
+  \end{itemize}
+\end{enumerate}
+
+\begin{center}
+\tablacaption{Tabla 1: Cierre completo de las cuatro combinaciones $(s_1, \mathrm{sgn}(u))$ en el Teorema \#597.}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrlll}
+\hline
+Signo $s_1$ & Signo $u$ & Clase $u \bmod 8$ & Cota sobre $u$ & Desigualdad resultante \\
+\hline
+$+1$ & $u > 0$ & $u \equiv 3\,(8)$ & $u \ge 3$  & $3F \le Q + 2S < 3Q \implies F < Q$ \\
+$+1$ & $u < 0$ & $u \equiv 3\,(8)$ & $u \le -5$ & $F \le 5F \le -(Q + 2S) < Q$ \\
+$-1$ & $u > 0$ & $u \equiv 7\,(8)$ & $u \ge 7$  & $7F \le Q - 2S < 3Q \implies F < \frac{3}{7}Q < Q$ \\
+$-1$ & $u < 0$ & $u \equiv 7\,(8)$ & $u \le -1$ & $F \le -(Q - 2S) < Q$ \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Testigo admisible exacto y necesidad de las congruencias m\'odulo $8$}
+
+El Motor 3 certifica que las hip\'otesis del Teorema \#597 son no vac\'ias y se realizan en la frontera $u = 3$: para $(F, Q, S, s_1) = (9, 25, 1, 1)$ se verifica $9 \equiv 25 \equiv 1 \equiv 1 \pmod 8$, $-25 < 1 < 25$, $Q + 2S = 27 = 9 \cdot 3 \neq 0$, y efectivamente $9 < 25$.
+
+Rec\'iprocamente, el Motor 4 demuestra que las congruencias m\'odulo $8$ son estrictamente necesarias: relajando $F, Q \equiv 1 \pmod 8$ al tomar $(F, Q, S, s_1) = (7, 5, 1, 1)$ (donde $F \equiv 7, Q \equiv 5 \pmod 8$), se cumplen $F, Q > 0$, $-5 < 1 < 5$ y $7 \mid 5 + 2(1) = 7$ (con cociente $u = 1$), pero $F = 7 > 5 = Q$, violando $F < Q$. La eliminaci\'on de los cocientes $u \in \{1, 2\}$ mediante $u \equiv 3, 7 \pmod 8$ es, por tanto, el coraz\'on exacto del Teorema \#597 (Tabla~2).
+
+\begin{center}
+\tablacaption{Tabla 2: Contraste entre el testigo admisible (Motor 3) y el contraejemplo sin m\'odulo $8$ (Motor 4).}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrrrl}
+\hline
+$(F, Q, S, s_1)$ & $(F, Q, S)\bmod 8$ & $Q + 2 s_1 S$ & $u$ & $F \mid Q + 2 s_1 S$ & $F < Q$ & Rol en el paquete \\
+\hline
+$(9, 25, 1, +1)$ & $(1, 1, 1)$ & 27 & 3 & S\'i & S\'i ($9 < 25$) & Testigo admisible (Motor 3) \\
+$(7, 5, 1, +1)$  & $(7, 5, 1)$ &  7 & 1 & S\'i & No ($7 > 5$)    & Contraejemplo (Motor 4) \\
+\hline
+\end{tabular}}
+\end{center}
+
+Es destacable tambi\'en la mejora cuantitativa que aporta el Teorema \#597 dentro de \path{FORMAL_N3/AuditoriaSeccion8_11.lean}: sin las congruencias $F \equiv Q \equiv S \equiv 1 \pmod 8$, el confinamiento $-Q < Q + 2 s_1 S < 3Q$ (Motor 2) solamente permite deducir $F < 3Q$ (puesto que $u = 1$ o $u = 2$ quedar\'ian abiertos). Al excluir $u \in \{1, 2\}$ en la rama $s_1 = +1$ (donde $u \equiv 3 \pmod 8$) y $u \in \{1, \dots, 6\}$ en la rama $s_1 = -1$ (donde $u \equiv 7 \pmod 8$), la cota se reduce de $F < 3Q$ a $F < Q$ —y hasta $F < \frac{3}{7} Q$ cuando $s_1 = -1, u > 0$, o incluso $F < \frac{1}{5} Q$ cuando $s_1 = +1, u < 0$— de manera completamente incondicional y v\'alida para ambos signos de $S \in (-Q, Q)$.
+
+Desde el punto de vista de la verificaci\'on formal, la prueba en \path{Teorema597MejoraFLtQMod8.lean} destaca por su econom\'ia: emplea exclusivamente la multiplicatividad del resto euclidiano (\path{Int.mul_emod}), aritm\'etica lineal (\texttt{linarith}, \texttt{omega}) y la factorizaci\'on $(s_1 - 1)(s_1 + 1) = 0$, usando \'unicamente axiomas est\'andar de Lean 4 en las seis declaraciones del paquete. As\'i, la mejora $F < Q$ queda lista como bloque reutilizable para cualquier reducci\'on modular en la rama $c = 1$ de $N_3$.
+
+Finalmente, resumimos la asimetr\'ia exacta entre los cuatro reg\'imenes $(s_1, \mathrm{sgn}(u))$:
+\begin{align*}
+(s_1 = +1,\; u > 0): &\quad u \ge 3 \implies 3F \le Q + 2S < 3Q \implies F < Q,\\
+(s_1 = +1,\; u < 0): &\quad u \le -5 \implies 5F \le -(Q + 2S) < Q \implies F < \tfrac{1}{5}Q,\\
+(s_1 = -1,\; u > 0): &\quad u \ge 7 \implies 7F \le Q - 2S < 3Q \implies F < \tfrac{3}{7}Q,\\
+(s_1 = -1,\; u < 0): &\quad u \le -1 \implies F \le -(Q - 2S) < Q \implies F < Q.
+\end{align*}
+El m\'aximo uniforme sobre las cuatro ramas es exactamente $F < Q$, confirmando que la tesis del Teorema \#597 es \'optima y no puede mejorarse de manera uniforme sin separar casos de signo.
+
+Adem\'as, la auditor\'ia exhaustiva en SymPy sobre todo $1 \le F, Q \le 200$ con $F \equiv Q \equiv S \equiv 1 \pmod 8$, $-Q < S < Q$ y $F \mid Q + 2 s_1 S \neq 0$ confirm\'o $0$ contraejemplos y ratific\'o que el menor testigo admisible con $F > 1$ y $u = 3$ es precisamente $(F, Q, S, s_1) = (9, 25, 1, +1)$ (Motor 3), mientras que al relajar las congruencias m\'odulo $8$ aparece de inmediato el contraejemplo $(7, 5, 1, +1)$ con cociente $u = 1$ (Motor 4).
+
+En t\'erminos de la estructura global de \path{FORMAL_N3/AuditoriaSeccion8_11.lean}, el Teorema \#597 act\'ua como el puente decisivo que reemplaza la cota gen\'erica $F < 3Q$ por la cota estricta $F < Q$ sin exigir $S > 0$ ni separar manualmente el signo de $Q + 2 s_1 S$. Esta reducci\'on en un factor $3$ simplifica dr\'asticamente las acotaciones posteriores de la rama $c = 1$ y permite encadenar directamente las desigualdades de divisibilidad con la monoton\'ia de los factores primos de $N_3$.
+
+\section{Verificaci\'on formal en Lean 4.36.0 + Mathlib}
+
+Los dos m\'odulos Lean~4 del paquete compilan en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}) usando \'unicamente los imports focalizados \path{Mathlib.Data.Int.Basic}, \path{Mathlib.Tactic.Ring} y \path{Mathlib.Tactic.Linarith}, logrando \texttt{EXIT\_CODE = 0}, cero \texttt{sorry}, cero \texttt{sorryAx}, sin \texttt{native\_decide} y solo axiomas est\'andar (Tabla~3). La auditor\'ia en SymPy confirm\'o las cuatro ramas de signo, el testigo $(9, 25, 1, 1)$ y el contraejemplo $(7, 5, 1, 1)$.
+
+\begin{center}
+\tablacaption{Tabla 3: Correspondencia formal y axiomas certificados (\texttt{\#print axioms}) en Lean 4.36.0.}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{5.5cm}p{5.4cm}p{4.1cm}}
+\hline
+Declaraci\'on Lean 4 & Contenido matem\'atico & Axiomas \\
+\hline
+\path{teorema_597_mejora_F_lt_Q_mod8_c1} & Teorema \#597: mejora $F < Q$ mod $8$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\path{motor1_exclusion_cocientes_pequenos} & Exclusi\'on de $u \in \{-4\dots 2\}$ y $\{0\dots 6\}$ & \texttt{[propext, Quot.sound]} \\
+\path{motor2_ventanas_exactas} & Ventanas $-Q < Q \pm 2S < 3Q$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\path{motor3_testigo_admisible_mod8} & Testigo $(9, 25, 1, 1)$ ($27 = 9 \cdot 3$) & \texttt{[propext]} \\
+\path{motor4_necesidad_congruencia_mod8} & Contraejemplo $(7, 5, 1, 1)$ ($7 > 5$) & \texttt{[propext]} \\
+\path{teorema_maestro_597} & Conjunci\'on maestra certificada & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{Bremner1999} A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{Cain2019} J.~Cain, \emph{Gaussian integers and magic squares of squares}, manuscrito t\'ecnico (2019).
+\bibitem{RomeYamagishi2023} N.~Rome y S.~Yamagishi, \emph{On the $3\times 3$ magic square of squares problem}, preprint (2023).
+\bibitem{AuelSinger2024} A.~Auel y S.~Singer, \emph{Arithmetic geometry of magic squares of squares}, preprint (2024).
+\bibitem{MILO811} Proyecto MILO, \emph{Secci\'on 8.11 — Auditor\'ia de la rama $c = 1$}, archivo \path{FORMAL_N3/AuditoriaSeccion8_11.lean}, l\'ineas 11--56 (2026).
+\bibitem{Demo597} G.~A.~Rojas Avil\'es, \emph{Demostraci\'on completa del Teorema \#597 de MILO (\path{mejora_F_lt_Q_mod8_c1})}, documento adjunto \path{Demostracion_Completa_Teorema_597.pdf} (2026).
+\end{thebibliography}
+
+\end{document}
